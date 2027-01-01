@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.52.32
+
+- **模拟坐标 → 基因型文件转坐标新增 PLINK 支持**：可同时选择同一前缀的 `.bed` / `.bim` / `.fam` 三件套，也可直接上传包含三件套的 ZIP；ZIP 内 `.fam` 自动展开为逐样本队列项，按样本分别转码。数据集按 `plinkKey` 在 Worker 内缓存，多才样本无需重复解压/解析 `.bed`/`.bim`。
+- **PLINK 解析与质控**：校验 `.bed` 魔数 `6c 1b 01`（PLINK 1 SNP-major）与字节长度；流式解析 `.bim`，按前 600 个 chr1–22 单碱基位点与内置 hg19 表核对（命中 ≥50 且命中率 ≥15%）判定为 GRCh37 后注入 `# build 37` 并按 `chr:pos` 匹配 openG25 全量 678,540 位点；非 GRCh37 回退 rsID 行。扫描整份 `.bed` 判断是否存在杂合编码（code 2）：若全部有效样本均无杂合编码（如伪单倍体 PLINK）自动开启 haploid 模式，仅在 WASM 中跳过杂合率下限检查（保留 >50% 上限与其他 QC），任务结束/切换后显式复位，避免影响普通文本/VCF；存在杂合编码则走常规二倍体模式。非单碱基等位基因跳过，低覆盖样本（匹配核心位点 <50,000，如原样例中 3 个 call rate 仅 6.4–9.1% 的样本）给出明确错误提示，不中断其余样本。
+- **多样本滚动结果区与一键 TXT 下载**：完成样本 ≥4 时结果区切换为限高滚动小框（`max-height:min(58vh,420px)`），置顶批量栏含全选、已选计数、下载 TXT、复制所选、下载 CSV、所选加入素材池；每行含复选框、完整样本名（`overflow-wrap:anywhere` 任意折行，超长名在 390px 竖屏不溢出屏幕）、PLINK/模型/校准徽章、核心位点与覆盖、单行内可横向滑动的坐标预览以及复制 G25 / 设为 Target / +素材池按钮。未勾选样本不进入 TXT/CSV/复制/素材池；TXT 每行 26 列、首列 `SimV5_` 前缀，默认文件名 `SimV5_openg25_g25_scaled.txt`。
+- **PLINK 引擎**：修改 openG25 `project.c`，新增 `allowhaploid(int on)` 导出，仅控制杂合率下限检查开关；重新编译 WASM 21,214 B（SHA-256 `66ca6dde1e9470dde8997638154ee3a48bab31f5a1a78d19197e914cb46557ac`），保留 v1.52.31 的 dense 扩展。
+- **验证（Chromium / Firefox / WebKit，390×844）**：
+  - 用户样例 `jeju_named_plink.zip`（83 样本，BIM 1,233,013 行，bed 头 `6c 1b 01`）：Chromium 全量 80 样本成功 + 3 个真实低覆盖样本（61_S97 / 24_S56 / 13_S47，原始非缺失位点仅 6.4–9.1%、核心匹配 20,090–28,718 < 50,000）按质控拒绝，其余继续完成；耗时约 98.9 s。与公开 G25 真值中重叠的 79 个样本逐样本比对，25 维最大绝对差 **0.0**；小框可滚动（scrollHeight 11,658 / clientHeight 418），全选 80/80、取消 1 行后 79/80，下载 TXT 分别为 80 行 / 79 行，26 列、首列 `SimV5_` 前缀；页面横向溢出 0、所有结果行横向溢出 0。
+  - 5 样本子集 ZIP、分开上传三件套、超长无空格样本名（`Korean_Jeju_Island_extremely_long_sample_identifier_without_spaces_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789`）在 Chromium / Firefox / WebKit 三引擎全部通过：三件套与 ZIP 路径坐标一致，与 Python 原型 maxdiff 0.0；长样本名完整折行显示、`document.scrollWidth=390`、结果框与所有行无横向溢出；5 样本 Chromium 约 8.8 s。
+  - 旧路径回归（111-1665-6081 TXT）：三引擎位点统计完全一致，原始投影与 v1.52.29 oracle maxdiff 0.0，最终精修坐标与 Python 模型最大差 1.73e-18，卡片与下载前缀均为 `SimV5_`，0 页面/控制台错误。
+- 软件版本号升为 `v1.52.32`；算法前缀保持 `SimV5_`；`GT_SIM_MODEL.json` 与个人精修模型未改。`index.html`、`README.md`、`CHANGELOG.md`、`MD5SUMS` 与根目录直铺 ZIP 同步更新。
+
 ## v1.52.31
 
 - **个人芯片精修底层引擎升级（openG25 投影 dense 扩展）**：修改 openG25 `project.c` 的 dense 启用条件——未知芯片 profile（`t == NULL`）且核心匹配 `native >= 120,000` 即启用 `extension.gaps` + `field` + `refineDense` 致密残差校正（原条件约需 ≥90% 核心位点，个人芯片均不触发）；已知芯片 profile 与 HO 低覆盖（核心 <120,000）仍走原路径。新 WASM 21,170 B（SHA-256 `375b4ffb767f3f0d1324a994a1a6ea48e133decdbec6d403ac770a2f88ef27ee`）。
