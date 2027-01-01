@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>G25Tools v1.52.24 · Distance / Single / PCA</title>
+<title>G25Tools v1.52.25 · Distance / Single / PCA</title>
 <style>
   :root{
     --bg:#ffffff; --panel:#ffffff; --panel2:#f7f8fa; --line:#e4e7ec;
@@ -279,7 +279,7 @@
   button.danger::before{background:var(--danger)}
   /* 水波纹（M3 touch ripple）：600ms 扩散 + 淡出，仅指针触发 */
   .md-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:1;background:currentColor;opacity:.12;
-    transform:scale(0);animation:mdRipple 600ms var(--md-emphasized-decelerate) forwards}
+    transform:scale(0);animation:mdRipple 380ms var(--md-emphasized-decelerate) forwards}
   @keyframes mdRipple{from{transform:scale(0);opacity:.12}to{transform:scale(1);opacity:0}}
   button,label.file,.chip,.collapse-head,select,input:not([type=checkbox]):not([type=file]),textarea{
     transition:background-color var(--md-short3) var(--md-standard),
@@ -1364,40 +1364,68 @@ nav #viewTabs button{
   }
 </style>
 <style id="gtPoolMotionCss">
-/* 板块一素材来源批次胶囊与进出场反馈（不改变 #poolStats 现有响应式对齐/边距规则） */
+/* 板块一素材来源批次胶囊与进出场反馈：紧凑流式并排，列/行间距统一由槽位外边距承担（gap 恒 0） */
 #poolStats{font-variant-numeric:tabular-nums}
 #poolStats .gt-ps-n{display:inline-block;font-weight:700}
-.gt-pool-batches{position:relative;display:flex;flex-wrap:wrap;gap:0;align-items:center;margin-top:6px;padding:1px;max-height:128px;overflow-y:auto;scrollbar-width:thin}
-.gt-pb-slot{display:inline-flex;align-items:center;overflow:hidden;flex:0 0 auto;margin:0 6px 6px 0;max-width:100%}
-.gt-pb-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.72);color:var(--text);font-size:12px;line-height:1.55;white-space:nowrap;box-sizing:border-box;box-shadow:0 1px 2px rgba(0,0,0,.03)}
-.gt-pb-builtin{background:rgba(139,30,63,.06);border-color:rgba(139,30,63,.22)}
-.gt-pb-lb{max-width:min(56vw,220px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gt-pb-cnt{font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);background:rgba(0,0,0,.05);border-radius:999px;padding:0 7px}
+#poolBatches.gt-pool-batches{position:relative;display:flex;flex-wrap:wrap;gap:0!important;align-items:center;margin:5px 0 -5px;padding:1px;max-height:none;overflow:visible;box-sizing:border-box}
+.gt-pb-slot{display:inline-flex;align-items:center;overflow:hidden;flex:0 0 auto;margin:0 5px 5px 0;max-width:100%;border-radius:999px;box-sizing:border-box;vertical-align:middle}
+.gt-pb-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 9px;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.78);color:var(--text);font-size:11.5px;line-height:1.35;white-space:nowrap;box-sizing:border-box;box-shadow:0 1px 2px rgba(0,0,0,.03);transform-origin:0 50%;transition:background-color 150ms var(--md-standard),border-color 150ms var(--md-standard),box-shadow 150ms var(--md-standard)}
+.gt-pb-chip:hover{background:rgba(255,255,255,.96);border-color:rgba(139,30,63,.22)}
+.gt-pb-builtin{background:rgba(139,30,63,.07);border-color:rgba(139,30,63,.22)}
+.gt-pb-builtin:hover{background:rgba(139,30,63,.1);border-color:rgba(139,30,63,.32)}
+.gt-pb-lb{max-width:min(46vw,200px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt-pb-cnt{font-variant-numeric:tabular-nums;font-size:10.5px;line-height:1.3;min-width:17px;text-align:center;color:var(--muted);background:rgba(0,0,0,.05);border-radius:999px;padding:1px 5px;box-sizing:border-box}
 .gt-pb-builtin .gt-pb-cnt{color:var(--accent);background:rgba(139,30,63,.09)}
-.gt-pb-x{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);width:26px;height:26px;margin:-3px -2px -3px 0;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;line-height:1;transition:background-color .2s ease,color .2s ease,transform .2s ease;touch-action:manipulation}
+.gt-pb-x{appearance:none;-webkit-appearance:none;position:relative;overflow:visible;border:0;background:transparent;color:var(--muted);width:22px;height:22px;margin:-4px -3px -4px -2px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;transition:background-color 140ms ease,color 140ms ease,transform 140ms ease;touch-action:manipulation;flex:0 0 auto}
+.gt-pb-x::after{content:"";position:absolute;inset:-3px;border-radius:50%}
 .gt-pb-x:hover{background:rgba(139,30,63,.12);color:var(--accent)}
-.gt-pb-x:active{transform:scale(.88)}
-.gt-pb-empty{border:1px dashed rgba(0,0,0,.16);background:transparent;color:var(--muted);box-shadow:none;padding:5px 13px;font-size:12px}
-.gt-pb-dot{width:7px;height:7px;border-radius:50%;background:rgba(139,30,63,.35)}
-@media (max-width:520px){
-  .gt-pool-batches{max-height:124px}
-  .gt-pb-chip{font-size:11.5px;padding-left:9px;gap:5px}
-  .gt-pb-lb{max-width:56vw}
-  .gt-pb-cnt{font-size:10.5px;padding:0 6px}
-}
-.gt-pool-fb-wrap{box-sizing:border-box;padding-top:8px;margin:0;overflow:hidden}
-.gt-pool-fb{display:flex;align-items:flex-start;gap:8px;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.45;border:1px solid transparent;box-sizing:border-box;width:100%}
+.gt-pb-x:active{transform:scale(.86);background:rgba(139,30,63,.14);color:var(--accent)}
+.gt-pb-empty{border:1px dashed rgba(0,0,0,.16);background:transparent;color:var(--muted);box-shadow:none;padding:3px 9px;font-size:11.5px}
+.gt-pb-empty .gt-pb-lb{max-width:none}
+.gt-pb-empty:hover{background:transparent;border-color:rgba(0,0,0,.16)}
+.gt-pb-dot{width:6px;height:6px;border-radius:50%;background:rgba(139,30,63,.35);flex:0 0 auto}
+.gt-pool-fb-wrap{box-sizing:border-box;padding-top:6px;margin:0;overflow:hidden}
+.gt-pool-fb{display:flex;align-items:center;gap:7px;border-radius:9px;padding:6px 10px;font-size:11.5px;line-height:1.4;border:1px solid transparent;box-sizing:border-box;width:100%}
 .gt-pool-fb.ok{background:rgba(15,157,88,.08);border-color:rgba(15,157,88,.26);color:var(--text)}
 .gt-pool-fb.out{background:rgba(139,30,63,.055);border-color:rgba(139,30,63,.2);color:var(--text)}
-.gt-pool-fb-ico{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+.gt-pool-fb-ico{flex:0 0 auto;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;margin-top:0}
 .gt-pool-fb.ok .gt-pool-fb-ico{background:#0f9d58}
 .gt-pool-fb.out .gt-pool-fb-ico{background:#8b1e3f}
 .gt-pool-fb-txt{flex:1 1 auto;min-width:0;word-break:break-word}
 .gt-dz-lb{display:inline-block}
 @media (max-width:520px){
-  .gt-pool-batches{gap:6px;max-height:124px}
-  .gt-pb-chip{font-size:11.5px}
-  .gt-pb-lb{max-width:54vw}
+  #poolBatches.gt-pool-batches{gap:0!important;margin:5px 0 -5px;padding:1px;max-height:none}
+  .gt-pb-slot{margin:0 5px 5px 0}
+  .gt-pb-chip{font-size:11.5px;gap:5px;padding:2px 4px 2px 8px}
+  .gt-pb-lb{max-width:44vw}
+}
+</style>
+<style id="gtBtnSettleCss">
+/* 按钮悬停/点击动效收尾：触屏上按压反馈仅在按住(:active)时呈现，抬手后立即回到非悬停基值，不粘滞 */
+.gt-pb-x::before{display:none!important}
+@media (hover: none), (pointer: coarse){
+  button:hover::before,label.file:hover::before,.chip:hover::before,.collapse-head:hover::before,.cand .cand-item:hover::before,.export-opt:hover::before{opacity:0;transition:opacity 90ms linear}
+  button:active::before,label.file:active::before,.chip:active::before,.collapse-head:active::before,.cand .cand-item:active::before,.export-opt:active::before{opacity:.12}
+  #langBtn:hover,nav #langBtn:hover{border-color:var(--line);color:var(--muted)}
+  button.danger:hover{border-color:transparent}
+  button.danger:active{border-color:var(--danger)}
+  label.file:hover{border-color:var(--line);color:var(--muted)}
+  label.file:active{border-color:var(--accent2);color:var(--text)}
+  .sel-trigger:hover{border-color:var(--line)}
+  .sel-trigger:active{border-color:var(--accent2)}
+  .chip .x:hover{color:var(--muted)}
+  .gt-qx:hover:not(:disabled){color:var(--muted);background:transparent;transform:none}
+  .gt-qx:active:not(:disabled){color:var(--danger);background:#fdecea;transform:scale(.92)}
+  .sim-x:hover{color:var(--muted);background:transparent;transform:none}
+  .sim-x:active{color:var(--danger);background:#fdecea;transform:scale(.92)}
+  .boot-retry:hover{background:#fff}
+  .gt-calib-peek:hover{border-color:var(--line)}
+  .gt-calib-peek:active{border-color:var(--accent2)}
+  .gt-pb-chip:hover{background:rgba(255,255,255,.78);border-color:rgba(0,0,0,.08)}
+  .gt-pb-builtin:hover{background:rgba(139,30,63,.07);border-color:rgba(139,30,63,.22)}
+  .gt-pb-empty:hover{background:transparent;border-color:rgba(0,0,0,.16)}
+  .gt-pb-x:hover{background:transparent;color:var(--muted);transform:none}
+  .gt-pb-x:active{background:rgba(139,30,63,.14);color:var(--accent)}
 }
 </style>
 </head>
@@ -1429,7 +1457,7 @@ function __gunzB64(b64){
   <div class="nav-inner">
     <h1>G25Tools</h1>
     <div class="nav-right">
-      <span class="nav-ver" id="appVer">v1.52.24</span>
+      <span class="nav-ver" id="appVer">v1.52.25</span>
       <button type="button" id="langBtn" title="Switch language / 切换语言">EN</button>
     </div>
     <div class="mode-btns" id="viewTabs">
@@ -2372,8 +2400,8 @@ let pool = [];
 let targetIds = [];
 let sourceIds = [];
 let sourceMode = "default";   // default | custom
-const APP_VERSION="v1.52.24";
-/* ==================== 个人芯片原生精修（v1.52.24 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
+const APP_VERSION="v1.52.25";
+/* ==================== 个人芯片原生精修（v1.52.25 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
 /* 内置个人残差模型无损压缩包（Float64 字节平面重排 + gzip，与内置个人残差模型原值逐位一致）；
    纯模拟先验模型 GT_SIM_MODEL 外置至 Gitee mothdna/openg25-weight-file，按需下载并做 Git SHA-1 + SHA-256 校验 */
 const GT_PERS_PACK = {meta: {"n":850,"segs":[{"m":"pers","k":"sv","n":425},{"m":"pers","k":"w","n":425}],"persExtra":{"g":60.8475064135,"alpha":3.0,"rg":0.15854824592}}, b64: [
@@ -3099,7 +3127,7 @@ const M3_STD_ACCEL  = cubicBezierEase(.3,0,1,1);      /* M3 standard accelerate 
 document.addEventListener("pointerdown", e=>{
   if(REDUCE_MOTION || e.button>0) return;
   const el=e.target.closest("button,label.file,.chip,.collapse-head,.cand .cand-item,.export-opt");
-  if(!el || el.disabled) return;
+  if(!el || el.disabled || el.classList.contains("gt-pb-x")) return;
   const r=el.getBoundingClientRect();
   if(!r.width || !r.height) return;
   const d=Math.max(r.width,r.height)*2;
@@ -3109,8 +3137,32 @@ document.addEventListener("pointerdown", e=>{
   dot.style.left=(e.clientX-r.left-d/2)+"px";
   dot.style.top=(e.clientY-r.top-d/2)+"px";
   el.appendChild(dot);
-  setTimeout(()=>{ if(dot.parentNode) dot.parentNode.removeChild(dot); },650);
+  let rippleGone = false;
+  const rmRipple = () => { if(rippleGone) return; rippleGone = true; if(dot.parentNode) dot.parentNode.removeChild(dot); };
+  dot.addEventListener("animationend", rmRipple, {once:true});
+  setTimeout(rmRipple, 440);
 },{passive:true});
+/* 触屏点击后释放粘滞 :hover 与按钮焦点残留：保证松手后按钮高亮/按压动效正常结束回到静止态（键盘焦点不受影响） */
+if(!window.__gtBtnSettleBound){
+  window.__gtBtnSettleBound = true;
+  const gtReleaseTouchHover = target => {
+    const btn = target && target.closest ? target.closest("button,label.file") : null;
+    if(!btn || !document.contains(btn)) return;
+    setTimeout(() => {
+      if(!document.contains(btn)) return;
+      if(btn.tagName === "BUTTON" && document.activeElement === btn){ try{ btn.blur(); }catch(_e){} }
+      // click 已在当前事件循环内派发完成后再短暂关闭命中测试，促使 WebView/Chrome 立即清除粘性 :hover
+      if(btn._gtPeTimer){ clearTimeout(btn._gtPeTimer); btn._gtPeTimer = null; btn.style.pointerEvents = ""; }
+      btn.style.pointerEvents = "none";
+      btn._gtPeTimer = setTimeout(() => {
+        btn._gtPeTimer = null;
+        if(btn.style) btn.style.pointerEvents = "";
+      }, 50);
+    }, 0);
+  };
+  document.addEventListener("pointerup", e => { if(e.pointerType && e.pointerType !== "mouse") gtReleaseTouchHover(e.target); }, {passive:true});
+  document.addEventListener("pointercancel", e => { if(e.pointerType && e.pointerType !== "mouse") gtReleaseTouchHover(e.target); }, {passive:true});
+}
 /* ==================== 多语言（中文 / English） ==================== */
 const I18N_EN = {
   "内置参考集":"Built-in reference","当前自定义素材":"Custom sources","内置":"Built-in","移除该批素材":"Remove this batch","暂无素材，可上传或拖放坐标文件":"No sources yet — upload or drop coordinate files","已添加 {src}，新增 {n} 个对象":"Added {src}: +{n} objects","已移除 {src}，减少 {n} 个对象":"Removed {src}: -{n} objects","已清空全部素材，移除 {n} 个对象":"Cleared all sources (-{n} objects)","已载入 {n} 个对象":"Loaded {n} objects","剩余 {n} 个对象":"{n} objects remaining","当前素材池为空":"Source pool is empty",
@@ -3700,10 +3752,14 @@ function gtBatchSpec(b){
 }
 function gtReconcilePoolChips(container, specs){
   if(!container) return;
+  container.style.gap = '0px';
   const instant = gmReduce() || !container.getClientRects().length || typeof container.animate !== 'function';
+  const restMRNum = 5; // 与 CSS .gt-pb-slot margin-right:5px 一致（enter/exit 同步收拢/撑开右间距）
   if(instant){
     Array.from(container.children).forEach(sl => {
       sl._gmExitSeq = (sl._gmExitSeq || 0) + 1;
+      sl._gmEnterSeq = (sl._gmEnterSeq || 0) + 1;
+      sl.getAnimations({subtree:true}).forEach(a => { try{ a.cancel(); }catch(e){} });
       if(sl.parentNode) sl.parentNode.removeChild(sl);
     });
     specs.forEach(sp => {
@@ -3725,36 +3781,54 @@ function gtReconcilePoolChips(container, specs){
   });
   const wantKeys = new Set(specs.map(s => String(s.key)));
 
-  // 退场：槽位宽度与右间距同步收拢到 0（溢出裁剪），内胶囊前段快速淡出抬起；不穿模、不压字
+  // 退场：槽位宽度与右间距同步收拢到 0，内胶囊前段淡出并向左缘微收；结束后彻底取消 WAAPI 并移除节点（带超时兜底）
   curSlots.forEach(sl => {
     const k = sl.getAttribute('data-gkey');
     if(k !== null && wantKeys.has(k)) return;
     if(sl._gmRemoving) return;
     sl._gmRemoving = true;
+    sl._gmEnterSeq = (sl._gmEnterSeq || 0) + 1; // 作废未完成的进场收尾回调
     sl._gmExitSeq = (sl._gmExitSeq || 0) + 1;
     const eseq = sl._gmExitSeq;
-    const W = sl.offsetWidth;
+    // 若进场动画尚在播放，先取消并按当前实际宽度继续收拢，避免跳变
+    sl.getAnimations({subtree:true}).forEach(a => { try{ a.cancel(); }catch(e){} });
+    sl.style.width = '';
+    sl.style.willChange = 'width';
+    sl.style.contain = 'layout';
+    const W = sl.getBoundingClientRect().width || sl.offsetWidth;
+    const curMR = parseFloat(getComputedStyle(sl).marginRight);
+    const mr0 = isNaN(curMR) ? restMRNum : curMR;
     const chip = sl.firstElementChild || sl;
-    const cw = chip.offsetWidth || W;
+    const cw = chip.getBoundingClientRect().width || W;
     chip.style.flex = 'none';
     chip.style.width = cw + 'px';
+    chip.style.willChange = 'opacity, transform';
     const chipAn = chip.animate([
       {opacity:1, transform:'translate3d(0,0,0) scale(1)'},
-      {opacity:0, transform:'translate3d(-8px,-5px,0) scale(.93)'}
-    ], {duration:195, easing:'cubic-bezier(.35,0,.5,1)', fill:'forwards'});
+      {opacity:0, transform:'translate3d(0,0,0) scale(.94)'}
+    ], {duration:170, easing:'cubic-bezier(.35,0,.5,1)', fill:'forwards'});
     const slotAn = sl.animate([
-      {width:W + 'px', marginRight:'6px'},
+      {width:W + 'px', marginRight:mr0 + 'px'},
       {width:'0px', marginRight:'0px'}
-    ], {duration:280, easing:'cubic-bezier(.25,0,.4,1)', fill:'forwards'});
+    ], {duration:270, easing:'cubic-bezier(.25,0,.35,1)', fill:'forwards'});
+    let exited = false;
     const done = () => {
+      if(exited) return;
       if(sl._gmExitSeq !== eseq) return;
+      exited = true;
+      clearTimeout(safetyT);
       try{ chipAn.cancel(); slotAn.cancel(); }catch(e){}
       if(sl.parentNode) sl.parentNode.removeChild(sl);
     };
-    slotAn.onfinish = done; slotAn.oncancel = done;
+    const safetyT = setTimeout(done, 380);
+    slotAn.onfinish = done;
+    slotAn.oncancel = () => {
+      // 非自身清理触发的 cancel（如子树 display:none）也要保证退场最终结束
+      if(sl._gmExitSeq === eseq && !exited) clearTimeout(safetyT), safetyT = setTimeout(done, 120);
+    };
   });
 
-  // 进场：槽位从宽 0 平滑撑开至自然宽度（既有胶囊顺流自然让位），内胶囊同步回弹淡入
+  // 进场与保留项更新
   let newOrder = 0;
   specs.forEach(sp => {
     const k = String(sp.key);
@@ -3767,44 +3841,103 @@ function gtReconcilePoolChips(container, specs){
       sl._gmChipInner = null;
       container.appendChild(sl);
     }
-    if(!sl._gmRemoving) sl.style.width = '';
-    if(sl._gmChipInner !== sp.inner){
+    if(isNew){
+      // 先取消新槽位上任何已有动画，按自然宽度测量后做纯裁剪撑开
+      sl.getAnimations({subtree:true}).forEach(a => { try{ a.cancel(); }catch(e){} });
+      sl.style.width = '';
+      sl.style.marginRight = '';
       sl.innerHTML = sp.html;
       sl._gmChipInner = sp.inner;
-    }
-    const chip = sl.firstElementChild || sl;
-    if(isNew){
+      sl._gmEnterSeq = (sl._gmEnterSeq || 0) + 1;
+      const eseq = sl._gmEnterSeq;
+      sl.style.willChange = 'width';
+      sl.style.contain = 'layout';
+      const chip = sl.firstElementChild || sl;
       chip.style.flex = 'none';
       chip.style.width = 'auto';
-      const naturalW = chip.offsetWidth || sl.offsetWidth;
+      const naturalW = chip.getBoundingClientRect().width || sl.getBoundingClientRect().width;
       chip.style.width = naturalW + 'px';
-      const delay = Math.min(newOrder, 10) * 20;
+      const delay = Math.min(newOrder, 8) * 18;
       newOrder++;
       const slotAn = sl.animate([
         {width:'0px', marginRight:'0px'},
-        {width:naturalW + 'px', marginRight:'6px'}
-      ], {duration:380, delay:delay, easing:'cubic-bezier(.3,0,.2,1)', fill:'backwards'});
+        {width:naturalW + 'px', marginRight:restMRNum + 'px'}
+      ], {duration:340, delay:delay, easing:'cubic-bezier(.25,.85,.25,1)', fill:'backwards'});
       const chipAn = chip.animate([
-        {opacity:0, transform:'translate3d(0,8px,0) scale(.96)'},
+        {opacity:0, transform:'translate3d(-5px,0,0) scale(.97)'},
         {opacity:1, transform:'translate3d(0,0,0) scale(1)'}
-      ], {duration:320, delay:delay, easing:'cubic-bezier(.3,0,.5,1)', fill:'backwards'});
-      const clearW = () => { chip.style.width = ''; chip.style.flex = ''; };
-      chipAn.onfinish = clearW; chipAn.oncancel = clearW;
-      slotAn.onfinish = () => { sl.style.width = ''; };
+      ], {duration:300, delay:delay, easing:'cubic-bezier(.2,0,0,1)', fill:'backwards'});
 
+      let glowAn = null;
       if(!chip.classList.contains('gt-pb-empty')){
         const cs = getComputedStyle(chip);
-        chip.animate([
-          {borderColor:'rgba(15,157,88,.55)', backgroundColor:'rgba(15,157,88,.13)'},
+        glowAn = chip.animate([
+          {borderColor:'rgba(15,157,88,.5)', backgroundColor:'rgba(15,157,88,.11)'},
           {borderColor:cs.borderTopColor, backgroundColor:cs.backgroundColor}
-        ], {duration:780, delay:delay, easing:'cubic-bezier(0,0,0,1)'});
+        ], {duration:560, delay:delay, easing:'cubic-bezier(0,0,.2,1)'});
+        glowAn.onfinish = () => { try{ glowAn.cancel(); }catch(e){} };
       }
+
+      let cleaned = false;
+      const cleanW = () => {
+        if(cleaned || sl._gmEnterSeq !== eseq || sl._gmRemoving) return;
+        cleaned = true;
+        clearTimeout(cleanT);
+        chip.style.width = '';
+        chip.style.flex = '';
+        chip.style.willChange = '';
+        sl.style.width = '';
+        sl.style.marginRight = '';
+        sl.style.willChange = '';
+        sl.style.contain = '';
+        try{ slotAn.cancel(); chipAn.cancel(); }catch(e){}
+      };
+      const cleanT = setTimeout(cleanW, delay + 440);
+      slotAn.onfinish = cleanW;
+      slotAn.oncancel = () => { if(sl._gmEnterSeq === eseq && !cleaned && !sl._gmRemoving) clearTimeout(cleanT), cleanW(); };
     } else {
+      sl._gmEnterSeq = (sl._gmEnterSeq || 0) + 1;
+      sl.style.width = '';
+      sl.style.willChange = '';
+      sl.style.contain = '';
+      const chip = sl.firstElementChild || sl;
       chip.style.width = '';
       chip.style.flex = '';
+      if(sl._gmChipInner !== sp.inner){
+        // 原位更新文字/数量，不销毁内层 × 按钮 DOM，不打断指针状态
+        const tmp = document.createElement('div');
+        tmp.innerHTML = sp.html;
+        const nextChip = tmp.firstElementChild;
+        const oldLb = chip.querySelector('.gt-pb-lb'), nextLb = nextChip && nextChip.querySelector('.gt-pb-lb');
+        const oldCnt = chip.querySelector('.gt-pb-cnt'), nextCnt = nextChip && nextChip.querySelector('.gt-pb-cnt');
+        if(oldLb && nextLb && oldLb.textContent !== nextLb.textContent){
+          oldLb.textContent = nextLb.textContent;
+          oldLb.title = nextLb.title || nextLb.textContent;
+          if(!gmReduce()) gmRun(oldLb, [{opacity:.3},{opacity:1}], {duration:200, easing:GM_STD_DEC}, 'lbFade');
+        } else if(!oldLb || !nextLb){
+          sl.innerHTML = sp.html;
+        }
+        const chipNow = sl.firstElementChild || sl;
+        const oc = chipNow.querySelector('.gt-pb-cnt'), nc = nextChip && nextChip.querySelector('.gt-pb-cnt');
+        if(oc && nc && oc.textContent !== nc.textContent){
+          oc.textContent = nc.textContent;
+          if(!gmReduce()){
+            const endBg = getComputedStyle(oc).backgroundColor;
+            gmRun(oc, [
+              {transform:'scale(1)', backgroundColor:'rgba(15,157,88,.24)'},
+              {transform:'scale(1.15)', backgroundColor:'rgba(15,157,88,.18)'},
+              {transform:'scale(1)', backgroundColor:endBg}
+            ], {duration:280, easing:GM_STD_DEC}, 'cntPop');
+          }
+        } else if((oc && !nc) || (!oc && nc)){
+          sl.innerHTML = sp.html;
+        }
+        sl._gmChipInner = sp.inner;
+      }
     }
   });
-  // 保证 DOM 顺序与数据顺序一致
+
+  // 保证非退场 DOM 顺序与数据顺序一致
   let cursor = container.firstChild;
   specs.forEach(sp => {
     const k = String(sp.key);
@@ -3863,13 +3996,13 @@ function gtRenderPoolStats(ps, n, dims, hint){
     gmRun(ps, isAdd
       ? [{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(1)'}]
       : [{transform:'scale(1)', opacity:1},{transform:'translateY(3px) scale(.95)', opacity:.7},{transform:'translateY(0) scale(1)', opacity:1}],
-      {duration:440, easing:GM_EMPH_DEC}, "psPop");
+      {duration:360, easing:GM_EMPH_DEC}, "psPop");
     if(numEl){
       const endCol = getComputedStyle(numEl).color;
       gmRun(numEl, [
         {color:isAdd ? '#0f9d58' : '#d92d20', textShadow:isAdd ? 'rgba(15,157,88,.45) 0px 0px 14px' : 'rgba(217,45,32,.32) 0px 0px 12px'},
         {color:endCol, textShadow:'rgba(0,0,0,0) 0px 0px 0px'}
-      ], {duration:850, easing:GM_STD_DEC}, "numGlow");
+      ], {duration:480, easing:GM_STD_DEC}, "numGlow");
     }
   }
 }
@@ -3911,7 +4044,7 @@ function gtPlayPoolFeedback(hint, curN){
         if(gtPoolFbSeq !== seq) return;
         const w = $("poolFbWrap");
         if(w && w.style.display !== 'none') gmFold(w, false);
-      }, 2600);
+      }, 2200);
     }
   }
   // dropZone 柔光脉冲 + 文案平滑切换再切回
@@ -3939,14 +4072,14 @@ function gtPlayPoolFeedback(hint, curN){
       gmRun(dz, isAdd
         ? [{borderColor:'rgba(15,157,88,.55)', backgroundColor:'rgba(15,157,88,.10)', transform:'scale(1)'},{borderColor:'rgba(15,157,88,.35)', backgroundColor:'rgba(15,157,88,.06)', transform:'scale(1.012)'},{borderColor:eb, backgroundColor:bg, transform:'scale(1)'}]
         : [{borderColor:'rgba(139,30,63,.4)', backgroundColor:'rgba(139,30,63,.05)'},{borderColor:eb, backgroundColor:bg}],
-        {duration:560, easing:GM_STD_DEC}, 'dzPulse');
+        {duration:380, easing:GM_STD_DEC}, 'dzPulse');
     }
   }
   // 对应操作按钮颜色轻闪（不改按钮文字、不引发布局抖动）
   const btn = hint.type === 'clear' ? $("btnClearPool") : (hint.type === 'restore' ? $("btnReloadBuilt") : null);
   if(btn && !gmReduce() && btn.getClientRects().length){
     const cs = getComputedStyle(btn);
-    gmRun(btn, [{backgroundColor: isAdd ? 'rgba(15,157,88,.14)' : 'rgba(217,45,32,.11)', borderColor: isAdd ? 'rgba(15,157,88,.4)' : 'rgba(217,45,32,.35)'},{backgroundColor:cs.backgroundColor, borderColor:cs.borderColor}], {duration:680, easing:GM_STD_DEC}, 'btnFlash');
+    gmRun(btn, [{backgroundColor: isAdd ? 'rgba(15,157,88,.14)' : 'rgba(217,45,32,.11)', borderColor: isAdd ? 'rgba(15,157,88,.4)' : 'rgba(217,45,32,.35)'},{backgroundColor:cs.backgroundColor, borderColor:cs.borderColor}], {duration:380, easing:GM_STD_DEC}, 'btnFlash');
   }
 }
 function gtRemovePoolBatch(key){
@@ -8860,7 +8993,7 @@ function renderGtQueue(opts) {
     }
   });
 }
-/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.24 ===== */
+/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.25 ===== */
 /* ===== 基因型转码坐标首列算法版本前缀（直接写入坐标行开头，无额外面板输入框） ===== */
 var GT_ALGO_PREFIX_DEFAULT = "SimV3_";
 function gtAlgoPrefixValue(){ return GT_ALGO_PREFIX_DEFAULT; }

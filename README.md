@@ -1,8 +1,8 @@
 # G25Tools
 
-**G25Tools v1.52.24** · 基于 G25（Global25）25 维坐标的单文件纯前端分析与转换工具。
+**G25Tools v1.52.25** · 基于 G25（Global25）25 维坐标的单文件纯前端分析与转换工具。
 
-- 入口文件：`index.html`（自包含 HTML，实测大小 **1,434,679 B ≈ 1.43 MB**）
+- 入口文件：`index.html`（自包含 HTML，实测大小 **1,442,856 B ≈ 1.44 MB**）
 - 坐标算法前缀：**`SimV3_`**（基因型转码导出的坐标行首列直接携带算法版本标识）
 - 界面语言：中文 / English（支持界面内切换与跟随浏览器语言）
 - 精度口径：个人残差模型内嵌 Float64 无损打包；模拟先验模型**固定从 Gitee 拉取明文全量包 `GT_SIM_MODEL.json`**（1,394,135 B，SHA-1 + SHA-256 双重校验），与原始模型 **逐位一致（`maxdiff = 0`）**
@@ -13,7 +13,7 @@
 1. **距离 / 拟合（Distance / Single / Multi）**
    - `Distance`：目标与各参照对象的 25 维欧氏距离（Vahaduo 口径原始 25 维距离，不除以 500），按距离升序输出。
    - `Single` / `Multi`：单源/多源蒙特卡洛拟合（`prepareTarget` / `prepareSource` 500 slots 与 `fastMonteCarlo` 流程）。
-   - 素材池：内置参考集（2689 个现代人群坐标）与用户坐标批次混合管理；添加与移除批次有轻量进场/退场动效与状态反馈，支持单批删除、一键清空与恢复内置集。
+   - 素材池：内置参考集（2689 个现代人群坐标）与用户坐标批次混合管理；批次胶囊紧凑流式并排（窄屏自动紧凑换行、5px 等距），添加与移除有顺流撑开/收拢动效与状态反馈，支持单批删除、一键清空与恢复内置集。按钮悬停/点击反馈结束后自动复位，触屏不粘滞高亮。
 2. **PCA**：2D PCA、3D PCA 与 Custom PCA，基于内嵌 `ml@4.0.0` 矩阵/SVD 引擎。
 3. **热力图**：按 25 维欧氏距离在地图上着色并列出遗传距离最近的人群；陆地轮廓已内嵌。
 4. **模拟坐标（G25 坐标生成器）**
@@ -34,7 +34,7 @@
      ```bash
      git init
      git add .
-     git commit -m "Release G25Tools v1.52.24"
+     git commit -m "Release G25Tools v1.52.25"
      git branch -M main
      git remote add origin https://github.com/<你的用户名>/<仓库名>.git
      git push -u origin main
@@ -42,7 +42,7 @@
 3. 仓库 **Settings → Pages → Build and deployment**：Source 选 **Deploy from a branch**，Branch 选 **`main` / `/ (root)`** → Save。
 4. 约 1 分钟后访问 `https://<你的用户名>.github.io/<仓库名>/`。
 
-> 注意：不要用 GitHub 网页在线编辑器粘贴 1.43 MB 的 HTML 源码（长文本易截断），请使用 **Upload files** 或 `git push`。
+> 注意：不要用 GitHub 网页在线编辑器粘贴 1.44 MB 的 HTML 源码（长文本易截断），请使用 **Upload files** 或 `git push`。
 > GitHub Pages 部署后的首次打开需联网从 Gitee 同步内置坐标集与模拟先验模型，成功后写入浏览器缓存。
 
 ## 数据与联网边界说明
@@ -61,11 +61,11 @@
 
 ## 模型与版本口径说明（如实披露）
 
-- 本版以 `v1.52.20` 的无损 Float64 模型为基线，将 `GT_SIM_MODEL` 外置到 Gitee，`index.html` 体积由 v20 的 2.28 MB（较 v19 的 2.82 MB）降至 **1,434,679 B（1.43 MB）**。
-- 软件版本号采用 `v1.52.24`（避开中间打包试验版号）；**不使用 Float32 近似权重**。实测线上 Gitee 拉回 `GT_SIM_MODEL.json` 与 v20 内嵌模型 89,115 个数值 `0` 差异；17 个真实样本与 210 个跨域测试点的 `predictRaw` 输出与 v20 **`maxdiff = 0`（逐元素 `===`）**。坐标算法前缀保持 **`SimV3_`**。
+- 本版以 `v1.52.20` 的无损 Float64 模型为基线，将 `GT_SIM_MODEL` 外置到 Gitee，`index.html` 体积由 v20 的 2.28 MB（较 v19 的 2.82 MB）降至 **1,442,856 B（1.44 MB）**。
+- 软件版本号采用 `v1.52.25`（避开中间打包试验版号）；**不使用 Float32 近似权重**。实测线上 Gitee 拉回 `GT_SIM_MODEL.json` 与 v20 内嵌模型 89,115 个数值 `0` 差异；17 个真实样本与 210 个跨域测试点的 `predictRaw` 输出与 v20 **`maxdiff = 0`（逐元素 `===`）**。坐标算法前缀保持 **`SimV3_`**。
 - **坐标首列命名简洁去重**：自动转码样本原名以 `Sim_` 开头时（如 `Sim_莫父`），导出首列直接以 `SimV3_` 替换开头的 `Sim_`（显示为 `SimV3_莫父`），不再叠成 `SimV3_Sim_莫父`；已带 `SimV3_` 的行不重复添加；其他名称前置补 `SimV3_`。卡片标题、内部样本名与原版对照行不受影响。
 - 模拟先验训练口径：纯 AADR 594 现代个体 × 3 种芯片掩膜共 1,782 个模拟先验样本训练，不使用个人原生标签；评估时应区分训练内拟合、严格留一（LOO）与保护圈外域外样本。
-- 完整性校验：`md5sum -c MD5SUMS`（当前 `index.html` MD5：`4d253b6f8c1b22c767caaef77c7f43d5`）。
+- 完整性校验：`md5sum -c MD5SUMS`（当前 `index.html` MD5：`aecfa5b197ff12440a9ebc4caa664f06`）。
 
 ## CHANGELOG
 
