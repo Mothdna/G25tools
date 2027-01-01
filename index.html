@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>G25Tools v1.52.23 · Distance / Single / PCA</title>
+<title>G25Tools v1.52.24 · Distance / Single / PCA</title>
 <style>
   :root{
     --bg:#ffffff; --panel:#ffffff; --panel2:#f7f8fa; --line:#e4e7ec;
@@ -1429,7 +1429,7 @@ function __gunzB64(b64){
   <div class="nav-inner">
     <h1>G25Tools</h1>
     <div class="nav-right">
-      <span class="nav-ver" id="appVer">v1.52.23</span>
+      <span class="nav-ver" id="appVer">v1.52.24</span>
       <button type="button" id="langBtn" title="Switch language / 切换语言">EN</button>
     </div>
     <div class="mode-btns" id="viewTabs">
@@ -2372,8 +2372,8 @@ let pool = [];
 let targetIds = [];
 let sourceIds = [];
 let sourceMode = "default";   // default | custom
-const APP_VERSION="v1.52.23";
-/* ==================== 个人芯片原生精修（v1.52.23 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
+const APP_VERSION="v1.52.24";
+/* ==================== 个人芯片原生精修（v1.52.24 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
 /* 内置个人残差模型无损压缩包（Float64 字节平面重排 + gzip，与内置个人残差模型原值逐位一致）；
    纯模拟先验模型 GT_SIM_MODEL 外置至 Gitee mothdna/openg25-weight-file，按需下载并做 Git SHA-1 + SHA-256 校验 */
 const GT_PERS_PACK = {meta: {"n":850,"segs":[{"m":"pers","k":"sv","n":425},{"m":"pers","k":"w","n":425}],"persExtra":{"g":60.8475064135,"alpha":3.0,"rg":0.15854824592}}, b64: [
@@ -8860,7 +8860,7 @@ function renderGtQueue(opts) {
     }
   });
 }
-/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.23 ===== */
+/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.24 ===== */
 /* ===== 基因型转码坐标首列算法版本前缀（直接写入坐标行开头，无额外面板输入框） ===== */
 var GT_ALGO_PREFIX_DEFAULT = "SimV3_";
 function gtAlgoPrefixValue(){ return GT_ALGO_PREFIX_DEFAULT; }
@@ -8877,6 +8877,7 @@ function gtPrefFirstCol(line){
   if(lm){ lead=lm[0]; name=name.slice(lm[0].length); }
   var p=GT_ALGO_PREFIX_DEFAULT;
   if(!p || name.indexOf(p)===0) return bom+lead+name+rest;
+  if(name.indexOf("Sim_")===0) return bom+lead+p+name.slice(4)+rest;
   return bom+lead+p+name+rest;
 }
 function gtPrefText(txt){
