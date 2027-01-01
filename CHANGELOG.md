@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.52.33
+
+- **修复多样本滚动小框内滑动带动外层页面**：在保留 `#gtResults.gt-res-many{overscroll-behavior:contain}` 的基础上，为紧凑结果框增加触摸滚动期间的外层页面锁。仅在结果区处于多样本小框（完成 ≥4）且单指触摸框内时，于 `touchstart` 记录当前 `window.scrollY` 并将 `body` 设为 `position:fixed; top:-scrollY; overflow:hidden`，保持当前视觉位置不变；框内上下滑动、顶部/底部边界拖动与单行坐标横向滑动均不再把滚动传递（含惯性）给外层页面。
+- **锁释放时机**：松手时若框内发生过滚动，则等待惯性滚动停下（滚动事件空闲 180ms 释放，最长兜底 900ms）；轻点（如复选框、下载按钮）延迟 80ms 确认没有延迟滚动后释放；释放时完整恢复 `body` 内联样式并 `window.scrollTo` 回到触摸前的滚动位置。多点触控不触发，普通文本/VCF/坐标计算路径零改动。
+- **验证**：
+  - Chromium 390×844 使用真实 CDP 触摸拖动：框内上滑、顶部下滑、底部上滑、坐标横向滑动、点选复选框（已选 5/5 → 4/5）、框外页面滚动均通过；滑动期间 `body` 为 fixed 且框内滚动正常，松手后 `window.scrollY` 与触摸前一致、`body` 样式完全恢复，0 页面/控制台错误。
+  - Chromium / Firefox / WebKit 三引擎触摸点选：点选复选框后 4/5，下载 TXT 为 4 行、文件名 `SimV5_openg25_g25_scaled.txt`，页面滚动位置不变，0 错误。
+  - 回归：5 样本 PLINK ZIP 在 Chromium / Firefox / WebKit 三引擎与 v1.52.32 逐坐标比对最大差 0.0、位点统计一致；普通 TXT（111-1665-6081）三引擎原始坐标与基线最大差 0.0、精修坐标与模型最大差 1.73e-18、前缀 `SimV5_`。
+- 软件版本号升为 `v1.52.33`；坐标算法、`SimV5_` 前缀、个人精修模型与 `GT_SIM_MODEL.json` 均未改；`index.html`、`README.md`、`CHANGELOG.md`、`MD5SUMS` 与根目录直铺 ZIP 同步更新。
+
 ## v1.52.32
 
 - **模拟坐标 → 基因型文件转坐标新增 PLINK 支持**：可同时选择同一前缀的 `.bed` / `.bim` / `.fam` 三件套，也可直接上传包含三件套的 ZIP；ZIP 内 `.fam` 自动展开为逐样本队列项，按样本分别转码。数据集按 `plinkKey` 在 Worker 内缓存，多才样本无需重复解压/解析 `.bed`/`.bim`。
