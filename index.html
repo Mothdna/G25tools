@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>G25Tools v1.52.25 · Distance / Single / PCA</title>
+<title>G25Tools v1.52.26 · Distance / Single / PCA</title>
 <style>
   :root{
     --bg:#ffffff; --panel:#ffffff; --panel2:#f7f8fa; --line:#e4e7ec;
@@ -1428,6 +1428,48 @@ nav #viewTabs button{
   .gt-pb-x:active{background:rgba(139,30,63,.14);color:var(--accent)}
 }
 </style>
+<style id="gtLongNameCss">
+/* 长样本名完整显示：所有名称显示处取消省略号截断，在容器内任意断行；任何长串都不得撑宽页面 */
+#notice,.notice{overflow-wrap:anywhere;word-break:break-word}
+.res-head .t{overflow-wrap:anywhere;word-break:break-word}
+.gt-err-box,.gt-err-box b{overflow-wrap:anywhere;word-break:break-word}
+.gt-pill,.dt-tip,.plot-tip{overflow-wrap:anywhere;word-break:break-word}
+#heatCaption{overflow-wrap:anywhere;word-break:break-word}
+/* Target / Source 已选胶囊 */
+.chips{min-width:0;max-width:100%}
+.chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.chip>span:first-child{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.chip .x,.chip .sw{flex:0 0 auto}
+/* 搜索候选下拉 */
+.cand .cand-item{align-items:flex-start;min-width:0}
+.cand .cand-item .name{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.cand .cand-item .add,.cand .badge{flex:0 0 auto}
+/* 素材池列表（隐藏）与下拉控件 */
+.pool .name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+.sel-trigger{height:auto}
+.sel-trigger .sel-label,.sel-opt .sel-opt-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+#viewTree .dt-fields .sel-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+/* 板块一 批次胶囊：长文件名折行完整显示，不截断、不撑宽页面 */
+.gt-pb-chip{max-width:100%;min-width:0;white-space:normal}
+.gt-pb-lb{flex:1 1 auto;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;text-align:left}
+.gt-pb-cnt,.gt-pb-x,.gt-pb-dot{flex:0 0 auto}
+/* 模拟坐标板块：卡片样本名 / 最近参考名 / 队列文件名 / 结果行名 */
+.sim-base-top,.gt-nr,.gt-qitem{align-items:flex-start}
+.sim-base-top .name,.gt-nr .pn,.gt-qitem .fn{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.sim-row-head b{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+/* 结果表：Distance / Single 名称列任意断行 */
+#results td{overflow-wrap:anywhere;word-break:break-word}
+#results .res-block{min-width:0}
+/* 热力图结果表 / 提示框 */
+#heatTable .name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+#heatTable td{white-space:normal}
+/* 聚类树：目标选择、自定义坐标胶囊、结果表、元信息行 */
+#viewTree .dt-meta,#viewTree .dt-meta b{overflow-wrap:anywhere;word-break:break-word}
+#viewTree .dt-custom-chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+#viewTree .dt-custom-chip button{flex:0 0 auto}
+#viewTree .dt-table th,#viewTree .dt-table td{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+#viewTree .dt-table td.dt-region,#viewTree .dt-region{max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word}
+</style>
 </head>
 <body>
 <script>
@@ -1457,7 +1499,7 @@ function __gunzB64(b64){
   <div class="nav-inner">
     <h1>G25Tools</h1>
     <div class="nav-right">
-      <span class="nav-ver" id="appVer">v1.52.25</span>
+      <span class="nav-ver" id="appVer">v1.52.26</span>
       <button type="button" id="langBtn" title="Switch language / 切换语言">EN</button>
     </div>
     <div class="mode-btns" id="viewTabs">
@@ -2400,8 +2442,8 @@ let pool = [];
 let targetIds = [];
 let sourceIds = [];
 let sourceMode = "default";   // default | custom
-const APP_VERSION="v1.52.25";
-/* ==================== 个人芯片原生精修（v1.52.25 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
+const APP_VERSION="v1.52.26";
+/* ==================== 个人芯片原生精修（v1.52.26 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
 /* 内置个人残差模型无损压缩包（Float64 字节平面重排 + gzip，与内置个人残差模型原值逐位一致）；
    纯模拟先验模型 GT_SIM_MODEL 外置至 Gitee mothdna/openg25-weight-file，按需下载并做 Git SHA-1 + SHA-256 校验 */
 const GT_PERS_PACK = {meta: {"n":850,"segs":[{"m":"pers","k":"sv","n":425},{"m":"pers","k":"w","n":425}],"persExtra":{"g":60.8475064135,"alpha":3.0,"rg":0.15854824592}}, b64: [
@@ -3799,9 +3841,10 @@ function gtReconcilePoolChips(container, specs){
     const curMR = parseFloat(getComputedStyle(sl).marginRight);
     const mr0 = isNaN(curMR) ? restMRNum : curMR;
     const chip = sl.firstElementChild || sl;
-    const cw = chip.getBoundingClientRect().width || W;
+    const cw = Math.min(chip.getBoundingClientRect().width || W, W);
     chip.style.flex = 'none';
     chip.style.width = cw + 'px';
+    chip.style.maxWidth = 'none';
     chip.style.willChange = 'opacity, transform';
     const chipAn = chip.animate([
       {opacity:1, transform:'translate3d(0,0,0) scale(1)'},
@@ -3855,7 +3898,9 @@ function gtReconcilePoolChips(container, specs){
       const chip = sl.firstElementChild || sl;
       chip.style.flex = 'none';
       chip.style.width = 'auto';
-      const naturalW = chip.getBoundingClientRect().width || sl.getBoundingClientRect().width;
+      const contW = Math.max(0, (container.clientWidth || 0) - 4);
+      let naturalW = chip.getBoundingClientRect().width || sl.getBoundingClientRect().width;
+      if(contW > 0) naturalW = Math.min(naturalW, contW);
       chip.style.width = naturalW + 'px';
       const delay = Math.min(newOrder, 8) * 18;
       newOrder++;
@@ -5194,7 +5239,7 @@ function run(){
             <tr>
               <td class="num">${i+1}</td>
               <td class="num">${(r.score*100).toFixed(1)}%</td>
-              <td>${esc(r.name)}</td>
+              <td class="src">${esc(r.name)}</td>
               <td class="bar-cell"><div class="bar"><i class="single-bar" style="width:${Math.min(100,r.score*100)}%"></i></div></td>
             </tr>`).join("") || `<tr><td colspan="4" class="empty">${t("无结果")}</td></tr>`}
         </table>`;
@@ -8993,7 +9038,7 @@ function renderGtQueue(opts) {
     }
   });
 }
-/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.25 ===== */
+/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.26 ===== */
 /* ===== 基因型转码坐标首列算法版本前缀（直接写入坐标行开头，无额外面板输入框） ===== */
 var GT_ALGO_PREFIX_DEFAULT = "SimV3_";
 function gtAlgoPrefixValue(){ return GT_ALGO_PREFIX_DEFAULT; }
