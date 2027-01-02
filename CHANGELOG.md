@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.52.38
+
+- **单一通用原生精修模型（SimV6-universal-1.0）**：彻底取代旧「个人芯片原生精修 / HO 低覆盖校准 / 模拟先验」三套模型，推理阶段无 `profile` 分支、无芯片型号白名单、无域硬门控。输入统一为运行时主路径的 chr:pos 全位点投影 `stockCoordinates`（25 维）+ 核心位点数 `log(nat)`；线性分支对 26 维标准化输入限幅 ±2 后做 Ridge（alpha=1000）拟合残差，RBF 核分支使用 968 个训练中心（按域均衡抽取 250/51/300/350/17），`wc=1.0`、`grel=0.5`、`alpha=0.3`，两分支等权（0.5/0.5）叠加到原版坐标。全部 50,147 个 Float64 参数（约 401 KB，Base64 约 535 KB）内嵌进 HTML，离线可用；不再请求 `GT_SIM_MODEL.json`、`ho_cal_v2.json.gz` 等外置校准文件。页面加载与 Python 源模型对拍 `maxdiff = 6.85e-17`（Float64 无损）。
+- **严格跨域评估（相对原版 L2 距离，越低越好）**：训练集 5,951 行（DG 现代 594 + DG 古代 51 + HO 2319 + 模拟掩膜 2970 + 个人 17）。按 person-group 5 折（seed 20270102）：DG 现代 **0.930**（62.3% 改善）/ DG 古代 **0.994**（58.8%）/ HO **0.782**（84.7%）/ 模拟 **0.941**（69.8%）/ 个人 **0.841**（94.1%）；整域留出个人 **0.908**（82.4% 改善）；未见 HO 类型 **0.940**（65.0%）；未见 DG 现代类型 **0.974**；5 种模拟掩膜 band 在训练完全不含 sim 时 **0.917–0.948**（66–71% 改善），仅删除该 band 时 **0.890–0.927**（76–79%）。唯一退化：整域留出 DG 古代（训练完全不含任何古代样本）比值 **1.020**（+2.0%），有 51 个古代训练样本时为 0.994，作为模型能力边界如实披露。
+- **UI 与提示重写**：精修面板标题改为「通用原生精修」，标签「单一通用模型 · 内置离线」，说明改为统一模型口径；状态显示「已开启 · 单一通用模型（内置离线）」与「模型 SimV6 · 968 中心 · 离线」；移除旧「超出模拟先验适用覆盖区间且超出个人保护圈（最小距离 …）」误报逻辑，缺有效输入时仅提示「缺少有效坐标或核心位点数，已保持原版坐标」。关闭开关即输出原版 openG25 坐标；开启后自动对所有已有结果重算为通用模型坐标。
+- **取消 rawPass 基准投影**：Worker 不再为 `profile=17` 补算 `rawCoordinates`，PLINK/文本均只保留 stock 坐标并送入通用模型；文本样本 111-1665-6081（profile17、核心 170,561）实测 `rawCoordinates=null`、通用模型 `maxdiff = 0`、耗时 2.64 s。
+- **算法前缀与下载名**：坐标算法前缀由 `SimV5_` 升为 **`SimV6_`**，旧 `Sim_`/`SimV3_`/`SimV4_`/`SimV5_` 名称去重替换为 `SimV6_`；批量导出默认文件名 `SimV6_MothDNA_g25_scaled.txt` / `SimV6_MothDNA_g25_unscaled.txt`（CSV 同步）。WASM 未改动（21,944 B，SHA-256 `8fba49a3b4a782d48cf6b04cde1d426bb58a29e4f499e1a36bec5c02aeef1db4`）。
+- **回归验证（Chromium 390×844 为主，390×844 三引擎页面探测）**：
+  - **三引擎页面探测（Chromium / Firefox / WebKit）**：21 个跨域参考向量模型预测与 Python 源模型 `maxdiff ≤ 6.85e-17`；开关开/关/再开测试通过；旧文案 0 残留；页面横向溢出 0；0 控制台/页面错误。
+  - **CoLao 5 样本 PLINK ZIP**：5/5 成功、0 失败，全部 `calibReason=universal`、`rawNonNull=0`、坐标与模型对拍 `maxdiff = 0`；耗时 5.064 s；下载 `SimV6_MothDNA_g25_scaled.txt` 5 行 × 26 列、首列 `SimV6_CoLao568`。
+  - **Jeju 5 样本 PLINK ZIP**：5/5 成功，通用精修全部命中、`maxdiff = 0`，耗时 4.054 s；下载同名 5 行 × 26 列。
+  - **PRJEB33028 gp95 600 样本 PLINK ZIP**：600/600 成功、0 失败、全部 `universal`、`maxdiff = 0`；耗时 **136.475 s**，Chromium RSS 峰值 **1,114.9 MB**（运行前 421.1 MB；v1.52.37 为 152.476 s / 1,210.2 MB；v1.52.36 为 634.862 s，历史 v1.52.35 为 566.162 s / 1,037.2 MB），无 OOM；结果区 600 行、全选 600/600、横向溢出 0、行内溢出 0、0 错误。
+  - **普通文本 TXT**：111-1665-6081（profile17）→ `universal`、`calibShift=0.004382`、模型对拍 `maxdiff=0`、rawNonNull=false、页面/控制台错误 0。
+- **版本与资源**：版本号 6 处统一升至 `v1.52.38`；`index.html` **1,999,681 B**，md5 `ea2a2672fb4f982ed940cf4b2c70e3ab`；GitHub ZIP 根目录 7 文件（`index.html`、`README.md`、`CHANGELOG.md`、`LICENSE`、`.nojekyll`、`.gitignore`、`MD5SUMS`）。
+
+
 ## v1.52.37
 
 - **PLINK 二进制直喂（WASM `genopack`）**：WASM 新增 `plink_record` / `genopack` 导出，Worker 把预映射的 12 字节记录（`site` 位点索引、`extra` extras 索引、`meta` 等位基因 + BED code）直接写入引擎缓冲区批量提交，替代原先每样本拼接约 13 MB ASCII 文本再逐行解析；GRCh37 PLINK 在 BED 扫描阶段一次性预计算 `siteA` / `extraA`（按位点排序双指针或二分查找），位点与基因型/质控逻辑保持一致。非 GRCh37 PLINK 继续走原文本喂入路径。
