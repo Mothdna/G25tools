@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.52.37
+
+- **PLINK 二进制直喂（WASM `genopack`）**：WASM 新增 `plink_record` / `genopack` 导出，Worker 把预映射的 12 字节记录（`site` 位点索引、`extra` extras 索引、`meta` 等位基因 + BED code）直接写入引擎缓冲区批量提交，替代原先每样本拼接约 13 MB ASCII 文本再逐行解析；GRCh37 PLINK 在 BED 扫描阶段一次性预计算 `siteA` / `extraA`（按位点排序双指针或二分查找），位点与基因型/质控逻辑保持一致。非 GRCh37 PLINK 继续走原文本喂入路径。
+- **按需精修基准投影（rawPass）**：原先每个样本在最终投影前都无条件再跑一遍纯 rsID 的基准投影；v1.52.37 改为只有最终投影 `profile code == 17`（低覆盖未知芯片，可能进入 HO/个人/模拟精修域）才补算 `rawCoordinates`，文本、VCF、PLINK 均适用。最终坐标与 stats 完全不变；对非 17 型样本，仅结果卡“保护域外”诊断提示中的最小距离 `calibDmin` 从按 raw 基准改为按原版坐标计算（不再为显示它多跑一遍全量投影）。
+- **性能实测（同机同探针，390×844 Chromium，PRJEB33028 gp95 600 样本）**：v1.52.37 总耗时 **152.476 s**（v1.52.36 同条件复测 **634.862 s**，约 **4.2×**；此前 v1.52.35/36 记录 566.162 s，也约 3.7–3.8×），600/600 成功、0 失败；坐标与 v1.52.34 / v1.52.36 全量结果逐元素 `maxdiff = 0.0`、stats `maxdiff = 0`、样本名顺序一致；结果区 600 行、全选 600/600、横向溢出 0、行内溢出 0。
+- **内存**：v1.52.37 全量 600 样本峰值 **1,210.2 MB**（同次 v1.52.36 对照 1,115.6 MB；v1.52.35 历史记录 1,037.2 MB，存在约 5–10% 运行波动；v1.52.34 为 1,697.6 MB）。与 v1.52.36 同属约 1.1–1.2 GB 档位，未出现内存膨胀或 OOM；内存紧张设备仍建议按 50–100 样本分批转换后合并 TXT（坐标与整包结果一致）。
+- **验证**：CoLao 5 样本 Chromium 5/5 成功、坐标/stats 与 v1.52.36 基线 `maxdiff = 0.0` / `0`；Jeju 5 样本 Firefox / WebKit `ALL_OK`（坐标 `maxdiff = 0.0`、取消勾选后下载 4 行、文件名 `SimV5_MothDNA_g25_scaled.txt`）；普通文本 111-1665-6081 在 Chromium / Firefox / WebKit 原始坐标 `maxdiff = 0.0`、精修坐标对模型 `maxdiff = 0.0`。另用临时调试导出 `extraat` 对全部 678,540 个匹配位点逐位核对 JS 映射索引与 WASM `find2` 结果，`mism = 0`。
+- **版本与资源**：6 处版本号统一升至 `v1.52.37`，基因型转码提示补充提速与内存说明；内嵌 WASM 21,944 B，SHA-256 `8fba49a3b4a782d48cf6b04cde1d426bb58a29e4f499e1a36bec5c02aeef1db4`；`index.html` 1,497,182 B，MD5 `67d4654d15e2787110e4229afccb71f1`。导出默认文件名 `SimV5_MothDNA_g25_scaled.txt`、坐标算法前缀 `SimV5_` 与数值模型均保持不变。
+
 ## v1.52.36
 
 - **TXT/CSV 导出默认文件名改为 MothDNA**：基因型转码批量导出的 `gtPrefFileName` 调用由 `openg25_g25_<尺度>.txt/.csv` 改为 `MothDNA_g25_<尺度>.txt/.csv`，带前缀后默认文件名为 `SimV5_MothDNA_g25_scaled.txt` / `SimV5_MothDNA_g25_unscaled.txt`（CSV 同步）。文件内容、列结构、样本顺序与首列 `SimV5_` 前缀均未改；单样本复制、图表导出及旧默认名历史记录不受影响。
