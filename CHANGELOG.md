@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.52.36
+
+- **TXT/CSV 导出默认文件名改为 MothDNA**：基因型转码批量导出的 `gtPrefFileName` 调用由 `openg25_g25_<尺度>.txt/.csv` 改为 `MothDNA_g25_<尺度>.txt/.csv`，带前缀后默认文件名为 `SimV5_MothDNA_g25_scaled.txt` / `SimV5_MothDNA_g25_unscaled.txt`（CSV 同步）。文件内容、列结构、样本顺序与首列 `SimV5_` 前缀均未改；单样本复制、图表导出及旧默认名历史记录不受影响。
+- **版本与验证**：6 处版本号统一升至 `v1.52.36`；Chromium 实测 CoLao 5 样本导出文件名为 `SimV5_MothDNA_g25_scaled.txt`、5 行 × 26 列、坐标与 v1.52.34 基线 `maxdiff = 0.0`；Firefox / WebKit 实测 Jeju PLINK 5 样本取消勾选后下载 4 行，文件名同样为 `SimV5_MothDNA_g25_scaled.txt`，坐标与基线 `maxdiff = 0.0`。WASM、模型与算法未改。
+
 ## v1.52.35
 
 - **低内存 PLINK 流式管线**：`readZipBytes` 改为预分配单缓冲流式写入，不再保留 `parts[]` 后再拷贝出第二份完整数据；新增 `zipEntryChunks` / `fileChunks` 异步流。PLINK `.bim` 逐块解码、边解析边写入定型数组（不再整份读入 `.bim` 字节）；`.bed` 也在 ZIP 解压 / 文件读取的同一遍流中处理，只把与内置 G25 匹配的 678,540 个位点按紧凑 SNP-major 行写入内存（600 样本时 `678,540 × 150 B = 101,781,000 B`，替代原先 172,595,853 B 全量 `.bed`），同时在同一遍扫描中完成杂合编码检测，且继续校验 `.bed` 魔数、长度与行数。三件套分开上传路径与 ZIP 路径共用该流式解析。

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>G25Tools v1.52.35 · Distance / Single / PCA</title>
+<title>G25Tools v1.52.36 · Distance / Single / PCA</title>
 <style>
   :root{
     --bg:#ffffff; --panel:#ffffff; --panel2:#f7f8fa; --line:#e4e7ec;
@@ -1345,7 +1345,7 @@ nav #viewTabs button{
 </style>
 
 <style id="gtCalibStyle">
-  /* ==================== 个人芯片原生精修（v1.52.35：内置 openG25 引擎对未知芯片在核心匹配≥120,000 时启用 dense 扩展与 refineDense 致密残差校正；内置17人残差模型以新投影 V(rawCoordinates) 为输入，固定 grel=0.2 / alpha=3，含均值残差 + RBF KRR；严格 LOO 17人 L2 0.0068735→0.0054250（-21.1%），较 v1.52.30 的 0.0055596 再降 2.4%；HO 低覆盖域保持原路径，跨域不混用） ==================== */
+  /* ==================== 个人芯片原生精修（v1.52.36：内置 openG25 引擎对未知芯片在核心匹配≥120,000 时启用 dense 扩展与 refineDense 致密残差校正；内置17人残差模型以新投影 V(rawCoordinates) 为输入，固定 grel=0.2 / alpha=3，含均值残差 + RBF KRR；严格 LOO 17人 L2 0.0068735→0.0054250（-21.1%），较 v1.52.30 的 0.0055596 再降 2.4%；HO 低覆盖域保持原路径，跨域不混用） ==================== */
   .gt-calib-bar{margin:10px 0 12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);box-sizing:border-box}
   .gt-calib-main{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .gt-calib-txt{flex:1 1 auto;min-width:0}
@@ -1527,7 +1527,7 @@ function __gunzB64(b64){
   <div class="nav-inner">
     <h1>G25Tools</h1>
     <div class="nav-right">
-      <span class="nav-ver" id="appVer">v1.52.35</span>
+      <span class="nav-ver" id="appVer">v1.52.36</span>
       <button type="button" id="langBtn" title="Switch language / 切换语言">EN</button>
     </div>
     <div class="mode-btns" id="viewTabs">
@@ -2470,8 +2470,8 @@ let pool = [];
 let targetIds = [];
 let sourceIds = [];
 let sourceMode = "default";   // default | custom
-const APP_VERSION="v1.52.35";
-/* ==================== 个人芯片原生精修（v1.52.35 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
+const APP_VERSION="v1.52.36";
+/* ==================== 个人芯片原生精修（v1.52.36 模拟先验算法：纯 AADR 594 现代个体 × 3 芯片掩膜共 1,782 个模拟投影训练 KRR 先验，0 个人原生标签参与；模拟先验在 17 个未见个人上较原版 L2 -10.4%、Single L1 -12.4%；个人保护圈内叠加 17 人残差精修；HO 自动识别路由，零额外网络下载） ==================== */
 /* 内置个人残差模型无损压缩包（Float64 字节平面重排 + gzip，与内置个人残差模型原值逐位一致）；
    纯模拟先验模型 GT_SIM_MODEL 外置至 Gitee mothdna/openg25-weight-file，按需下载并做 Git SHA-1 + SHA-256 校验 */
 const GT_PERS_PACK = {meta: {"n":850,"segs":[{"m":"pers","k":"sv","n":425},{"m":"pers","k":"w","n":425}],"persExtra":{"g":61.04502101224488,"alpha":3.0,"rg":0.15854824592,"mean":[0.0012322620197563314,-0.0017298607329190798,0.0002136055021440459,-0.0011912980196026838,0.001828255438480544,0.0014391830852142932,0.0002756102774484257,0.0007647001011944291,-0.0008410313533482885,-1.5930219644378194e-05,-0.00045768732875107543,0.00011567836620215666,-2.935988378425278e-05,-0.000818829859069784,-0.0006507090449220728,0.00033048642658023,-0.000839122842355754,-0.00023936627429437638,-0.00010382359284638835,8.710497639748821e-05,-0.00010464573199091868,0.0004129795320389602,-0.00013639202331469462,-0.000964397194450899,-0.0008838424050008573]}}, b64: [
@@ -9235,7 +9235,7 @@ function renderGtQueue(opts) {
     }
   });
 }
-/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.35 ===== */
+/* ===== 基因型转码导出算法版本前缀（仅主 G25 复制/下载；不改内部名/页面显示） v1.52.36 ===== */
 /* ===== 基因型转码坐标首列算法版本前缀（直接写入坐标行开头，无额外面板输入框） ===== */
 var GT_ALGO_PREFIX_DEFAULT = "SimV5_";
 function gtAlgoPrefixValue(){ return GT_ALGO_PREFIX_DEFAULT; }
@@ -10233,12 +10233,12 @@ function gtItemAction(act, id) {
       gmBtnFeedback(e.target, "已复制 ✓");
     } else if(e.target.id === "gtBulkTxt") {
       const txt = bulkRows.map(it=>gtRowText(it, gtScaleMode)).join("\n") + "\n";
-      downloadHeatBlob(new Blob([txt], {type:"text/plain;charset=utf-8"}), gtPrefFileName("openg25_g25_" + gtScaleMode + ".txt"));
+      downloadHeatBlob(new Blob([txt], {type:"text/plain;charset=utf-8"}), gtPrefFileName("MothDNA_g25_" + gtScaleMode + ".txt"));
       gtNotice("已下载 TXT（" + bulkRows.length + " 个样本，当前尺度）。", "");
       gmBtnFeedback(e.target, "已下载 TXT ✓");
     } else if(e.target.id === "gtBulkCsv") {
       const txt = bulkRows.map(it=>gtRowText(it, gtScaleMode)).join("\n") + "\n";
-      downloadHeatBlob(new Blob([txt], {type:"text/csv;charset=utf-8"}), gtPrefFileName("openg25_g25_" + gtScaleMode + ".csv"));
+      downloadHeatBlob(new Blob([txt], {type:"text/csv;charset=utf-8"}), gtPrefFileName("MothDNA_g25_" + gtScaleMode + ".csv"));
       gtNotice("已下载 CSV（" + bulkRows.length + " 个样本，当前尺度）。", "");
       gmBtnFeedback(e.target, "已下载 CSV ✓");
     } else if(e.target.id === "gtBulkPool") {
