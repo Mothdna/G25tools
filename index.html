@@ -2498,41 +2498,16 @@ async function g25LoadAsset(name, signal){
   const meta = G25_EXT_META[name] || {};
   let u8 = await g25ExtReadCache(name, meta);
   if(!u8){
-    /* GitHub Pages / 同源静态托管：优先读同目录 assets/<文件名>，校验通过才使用 */
-    try{
-      if(/^https?:$/.test(location.protocol)){
-        const localUrl = new URL("assets/" + encodeURIComponent(name), document.baseURI).href;
-        const lr = await fetch(localUrl, {credentials:"omit", cache:"default", signal: signal});
-        if(lr.ok){
-          const cand = new Uint8Array(await lr.arrayBuffer());
-          let ok = true;
-          if(meta.size && cand.length !== meta.size) ok = false;
-          if(ok && meta.sha256){
-            const h = await g25ExtSha256Hex(cand);
-            if(h && h !== meta.sha256) ok = false;
-          }
-          if(ok) u8 = cand;
-        }
-      }
-    }catch(_e){}
-    /* 独立 HTML 或同源 assets 缺失时：回退 AtomGit API */
-    if(!u8){
-      let lastErr = null;
-      try{
-        const url = G25_EXT_BASE + encodeURIComponent(name) + G25_EXT_REF;
-        const resp = await fetch(url, {credentials:"omit", cache:"default", signal: signal});
-        if(!resp.ok) throw new Error("外置资源 " + name + " 加载失败（HTTP " + resp.status + "）");
-        const data = await resp.json();
-        if(!data || data.encoding !== "base64" || typeof data.content !== "string") throw new Error("外置资源 " + name + " 返回格式异常");
-        const cand = g25ExtB64ToU8(data.content);
-        if(meta.size && cand.length !== meta.size) throw new Error("外置资源 " + name + " 长度校验失败");
-        if(meta.sha256){
-          const h = await g25ExtSha256Hex(cand);
-          if(h && h !== meta.sha256) throw new Error("外置资源 " + name + " 校验失败");
-        }
-        u8 = cand;
-      }catch(e){ lastErr = e; }
-      if(!u8) throw (lastErr || new Error("外置资源 " + name + " 加载失败"));
+    const url = G25_EXT_BASE + encodeURIComponent(name) + G25_EXT_REF;
+    const resp = await fetch(url, {credentials:"omit", cache:"default", signal: signal});
+    if(!resp.ok) throw new Error("外置资源 " + name + " 加载失败（HTTP " + resp.status + "）");
+    const data = await resp.json();
+    if(!data || data.encoding !== "base64" || typeof data.content !== "string") throw new Error("外置资源 " + name + " 返回格式异常");
+    u8 = g25ExtB64ToU8(data.content);
+    if(meta.size && u8.length !== meta.size) throw new Error("外置资源 " + name + " 长度校验失败");
+    if(meta.sha256){
+      const h = await g25ExtSha256Hex(u8);
+      if(h && h !== meta.sha256) throw new Error("外置资源 " + name + " 校验失败");
     }
     await g25ExtWriteCache(name, u8);
   }
