@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.52.39
+
+- **瘦身与按需外置（Float64 无损）**：将原先内嵌的 7 大块资源拆为外置文件并改为按需加载——SimV6 通用模型（Float64 raw 401,176 B；gzip 383,494 B，SHA-256 `3b7b6797f5b94fcb…`）、陆地轮廓+掩膜（333,350 B）、PCA 引擎 `ml@4.0.0`（196,908 B）、转码 Worker（50,176 B）、openG25 WASM（21,944 B）、聚类树（30,371 B）、49 个计算器 KC 矩阵（58,639 B）。独立单文件 `G25Tools_v1.52.39.html` 由 1,999,681 B 降至 **636,926 B**（-68.1%），gzip -9 由 1,081,722 B 降至 **191,770 B**（-82.3%）。所有资源均按大小 + SHA-256 校验，算法/数值口径与 v1.52.38 完全一致（Float64 不使用 Float32 近似）。
+- **按需加载与缓存**：首屏不请求任何外置资源；模型在首次精修时加载，PCA/KC/热力图/聚类树/转码 Worker+WASM 均在首次使用对应功能时加载。加载顺序为内存缓存 → Cache Storage（`g25tools-ext-v152390`）→ 同源 `assets/`（GitHub Pages 优先）→ AtomGit API 回退。模型加载中/失败/未加载时给出对应 UI 状态，保持原版坐标，不静默用错数据。
+- **UI 文案同步**：精修面板由“内置离线/无需联网下载”改为“模型参数不再内嵌，首次精修时按需加载并写入本地缓存”，英文翻译同步更新。
+- **修复异步初始化时序问题**：`gtRpc()` 原先在 `gtEnsureEngineAssets()` 异步完成前已由调用方构造好含空 `wasmB64` 的 init 载荷，导致 Worker 报 `WebAssembly.instantiate(): Argument 0 must be a buffer source...`；现在在 `gtRpc` 内部确保资源加载完成后注入最新 `GT_WASM_B64`，Jeju 5 样本端到端转码恢复正常。
+- **GitHub 包（本包）**：`index.html` + `assets/` 7 个资源 + README/CHANGELOG/LICENSE/.nojekyll/.gitignore/MD5SUMS；在 GitHub Pages/HTTP(S) 下优先同源读取 `assets/`，独立 HTML 或 assets 缺失时回退 AtomGit API。GitHub 包 `index.html` 大小 **637,983 B**（MD5 `6c76b093fa0c6de6d71c39fc9cc9697a`）。
+- **回归验证**：
+  - Jeju 5 样本 PLINK 端到端转码：v1.52.38 vs v1.52.39 `coords` / `stock` / `stats` 最大差异均为 **0**，全部 `calibReason=universal`；关闭通用原生精修后全部等于原版坐标，重新开启恢复精修。
+  - 模型预测对拍 `md_coords=0.0`、`md_shift=0.0`、`meta` 完全一致；PCA、K36/K47/Bekhit K10 V4、热力图（1,406,900 像素总和/分位/范围/12 行表格/4,783 陆地环）、聚类树（1,976 选项）与 v1.52.38 逐位一致。
+  - Chromium、Firefox、WebKit 三引擎本地回归均 `ALL_OK`：首屏 0 外置资源请求、7 个资源各请求一次、二次打开 Cache Storage 命中不重复联网、无页面/控制台错误、无横向溢出。
+  - 真实联网（Chromium，390×844）：独立 HTML 经 http 与 `file://` 打开，7 个 AtomGit 资源全部 HTTP 200、字节/SHA 匹配；GitHub 包经同源 HTTP 服务打开，7 个资源全部从 `assets/` 同源读取，0 个 AtomGit 请求。
+
 ## v1.52.38
 
 - **单一通用原生精修模型（SimV6-universal-1.0）**：彻底取代旧「个人芯片原生精修 / HO 低覆盖校准 / 模拟先验」三套模型，推理阶段无 `profile` 分支、无芯片型号白名单、无域硬门控。输入统一为运行时主路径的 chr:pos 全位点投影 `stockCoordinates`（25 维）+ 核心位点数 `log(nat)`；线性分支对 26 维标准化输入限幅 ±2 后做 Ridge（alpha=1000）拟合残差，RBF 核分支使用 968 个训练中心（按域均衡抽取 250/51/300/350/17），`wc=1.0`、`grel=0.5`、`alpha=0.3`，两分支等权（0.5/0.5）叠加到原版坐标。全部 50,147 个 Float64 参数（约 401 KB，Base64 约 535 KB）内嵌进 HTML，离线可用；不再请求 `GT_SIM_MODEL.json`、`ho_cal_v2.json.gz` 等外置校准文件。页面加载与 Python 源模型对拍 `maxdiff = 6.85e-17`（Float64 无损）。
